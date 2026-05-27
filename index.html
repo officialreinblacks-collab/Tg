@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reinblacks supper coding - VS Code</title>
+    <style>
+        :root {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #252526;
+            --bg-tertiary: #2d2d2d;
+            --bg-activity: #333333;
+            --bg-editor: #1e1e1e;
+            --bg-terminal: #1e1e1e;
+            --bg-status: #007acc;
+            --bg-status-inactive: #68217a;
+            --bg-tab-active: #1e1e1e;
+            --bg-tab-inactive: #2d2d2d;
+            --bg-hover: #2a2d2e;
+            --bg-sidebar-selected: #37373d;
+            --border-color: #3c3c3c;
+            --text-primary: #cccccc;
+            --text-secondary: #969696;
+            --text-white: #ffffff;
+            --text-sidebar: #bbbbbb;
+            --accent-blue: #3794ff;
+            --accent-green: #4ec9b0;
+            --accent-yellow: #dcdcaa;
+            --accent-orange: #ce9178;
+            --accent-pink: #c586c0;
+            --accent-cyan: #9cdcfe;
+            --scrollbar-bg: #424242;
+            --scrollbar-thumb: #6e6e6e;
+            --font-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            --font-ui: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: var(--font-ui);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ============ MAIN CONTAINER ============ */
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ============ TITLE BAR ============ */
+        #titlebar {
+            display: flex;
+            align-items: center;
+            height: 32px;
+            background: #323233;
+            padding: 0 12px;
+            flex-shrink: 0;
+            -webkit-app-region: drag;
+            border-bottom: 1px solid #1a1a1a;
+            z-index: 100;
+        }
+        #titlebar .window-title {
+            font-size: 13px;
+            color: #cccccc;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            margin: 0 auto;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #titlebar .brand-icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            flex-shrink: 0;
+            border-radius: 3px;
+            background: linear-gradient(135deg, #007acc, #28a0ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* ============ MENU BAR ============ */
+        #menubar {
+            display: flex;
+            align-items: center;
+            height: 30px;
+            background: #3c3c3c;
+            padding: 0 8px;
+            flex-shrink: 0;
+            font-size: 13px;
+            border-bottom: 1px solid #1a1a1a;
+            z-index: 99;
+        }
+        #menubar .menu-item {
+            padding: 4px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            color: #cccccc;
+            position: relative;
+            letter-spacing: 0.2px;
+            transition: background 0.1s;
+        }
+        #menubar .menu-item:hover {
+            background: #505050;
+        }
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #252526;
+            border: 1px solid #454545;
+            border-radius: 6px;
+            min-width: 220px;
+            padding: 6px 0;
+            z-index: 200;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            margin-top: 2px;
+        }
+        .menu-item.active .menu-dropdown {
+            display: block;
+        }
+        .menu-dropdown-item {
+            padding: 6px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #cccccc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.08s;
+            white-space: nowrap;
+        }
+        .menu-dropdown-item:hover {
+            background: #094771;
+        }
+        .menu-dropdown-item .shortcut {
+            color: #888;
+            font-size: 12px;
+            margin-left: 30px;
+        }
+        .menu-dropdown-separator {
+            height: 1px;
+            background: #454545;
+            margin: 6px 10px;
+        }
+
+        /* ============ MAIN CONTENT AREA ============ */
+        #main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ============ ACTIVITY BAR ============ */
+        #activity-bar {
+            width: 48px;
+            background: var(--bg-activity);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 8px;
+            flex-shrink: 0;
+            border-right: 1px solid #1a1a1a;
+            z-index: 10;
+        }
+        .activity-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #858585;
+            position: relative;
+            transition: color 0.15s;
+            font-size: 20px;
+        }
+        .activity-icon:hover {
+            color: #cccccc;
+        }
+        .activity-icon.active {
+            color: #ffffff;
+        }
+        .activity-icon.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: #ffffff;
+            border-radius: 0 2px 2px 0;
+        }
+        .activity-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+        }
+        #activity-bar .spacer {
+            flex: 1;
+        }
+        #activity-bar .bottom-icons {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 8px;
+        }
+        .activity-icon.small svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ============ SIDEBAR ============ */
+        #sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-right: 1px solid #1a1a1a;
+            overflow: hidden;
+            transition: width 0.2s ease;
+        }
+        #sidebar.collapsed {
+            width: 0;
+            border-right: none;
+        }
+        #sidebar-header {
+            padding: 10px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #bbbbbb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            border-bottom: 1px solid #2d2d2d;
+        }
+        #sidebar-header .actions {
+            display: flex;
+            gap: 4px;
+        }
+        #sidebar-header .action-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #cccccc;
+            background: transparent;
+            border: none;
+            transition: background 0.1s;
+        }
+        #sidebar-header .action-btn:hover {
+            background: #3e3e42;
+        }
+        #file-explorer {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 4px 0;
+            font-size: 13px;
+        }
+        #file-explorer::-webkit-scrollbar {
+            width: 8px;
+        }
+        #file-explorer::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #file-explorer::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
+        #file-explorer::-webkit-scrollbar-thumb:hover {
+            background: #888;
+        }
+
+        .tree-item {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.08s;
+            color: #cccccc;
+            border-radius: 3px;
+            margin: 1px 4px;
+            gap: 6px;
+            font-size: 13px;
+            min-height: 26px;
+        }
+        .tree-item:hover {
+            background: #2a2d2e;
+        }
+        .tree-item.selected {
+            background: var(--bg-sidebar-selected);
+            color: #ffffff;
+        }
+        .tree-item .icon {
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .tree-item .arrow {
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+            font-size: 10px;
+            transition: transform 0.15s;
+            color: #888;
+        }
+        .tree-item .arrow.expanded {
+            transform: rotate(90deg);
+        }
+        .tree-item.folder {
+            font-weight: 500;
+        }
+        .tree-children {
+            overflow: hidden;
+            transition: max-height 0.25s ease;
+        }
+        .tree-children.collapsed {
+            max-height: 0 !important;
+        }
+        .file-icon-html {
+            color: #e44d26;
+        }
+        .file-icon-js {
+            color: #f7df1e;
+        }
+        .file-icon-css {
+            color: #42a5f5;
+        }
+        .file-icon-json {
+            color: #f5c542;
+        }
+        .file-icon-md {
+            color: #42a5f5;
+        }
+        .file-icon-folder {
+            color: #dcb67a;
+        }
+
+        /* ============ EDITOR AREA ============ */
+        #editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-editor);
+            min-width: 0;
+        }
+        #tabs-bar {
+            display: flex;
+            align-items: center;
+            height: 36px;
+            background: #252526;
+            overflow-x: auto;
+            flex-shrink: 0;
+            border-bottom: 1px solid #1a1a1a;
+            gap: 0;
+        }
+        #tabs-bar::-webkit-scrollbar {
+            height: 3px;
+        }
+        #tabs-bar::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 2px;
+        }
+        .editor-tab {
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #969696;
+            background: var(--bg-tab-inactive);
+            border-right: 1px solid #1a1a1a;
+            white-space: nowrap;
+            gap: 8px;
+            transition: background 0.1s, color 0.1s;
+            position: relative;
+            flex-shrink: 0;
+            min-width: 0;
+        }
+        .editor-tab:hover {
+            background: #3a3a3a;
+            color: #cccccc;
+        }
+        .editor-tab.active {
+            background: var(--bg-tab-active);
+            color: #ffffff;
+            border-bottom: 1px solid var(--bg-tab-active);
+            margin-bottom: -1px;
+            z-index: 1;
+        }
+        .editor-tab .tab-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .editor-tab .tab-close {
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #888;
+            flex-shrink: 0;
+            transition: all 0.1s;
+            line-height: 1;
+        }
+        .editor-tab .tab-close:hover {
+            background: #555;
+            color: #fff;
+        }
+        .editor-tab.dirty .tab-name::after {
+            content: '●';
+            font-size: 9px;
+            margin-left: 4px;
+            color: #cccccc;
+        }
+        #editor-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+        #editor-code {
+            flex: 1;
+            display: flex;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.6;
+            overflow: auto;
+            background: var(--bg-editor);
+            color: #d4d4d4;
+        }
+        #editor-code::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        #editor-code::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #editor-code::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 5px;
+        }
+        #editor-code::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+        #line-numbers {
+            padding: 10px 0;
+            text-align: right;
+            color: #858585;
+            user-select: none;
+            min-width: 50px;
+            flex-shrink: 0;
+            font-size: 13px;
+            line-height: 1.6;
+            background: #1e1e1e;
+            border-right: 1px solid #2d2d2d;
+        }
+        #line-numbers span {
+            display: block;
+            padding: 0 14px 0 8px;
+            line-height: 1.6;
+        }
+        #code-content {
+            padding: 10px 16px;
+            white-space: pre;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.6;
+            flex: 1;
+            outline: none;
+            caret-color: #aeafad;
+            position: relative;
+            min-height: 100%;
+        }
+        #code-content:focus {
+            cursor: text;
+        }
+        .blinking-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 16px;
+            background: #aeafad;
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+            margin-left: 1px;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* Syntax Highlighting */
+        .syn-kw {
+            color: #569cd6;
+        }
+        .syn-str {
+            color: #ce9178;
+        }
+        .syn-num {
+            color: #b5cea8;
+        }
+        .syn-cm {
+            color: #6a9955;
+            font-style: italic;
+        }
+        .syn-fn {
+            color: #dcdcaa;
+        }
+        .syn-tag {
+            color: #569cd6;
+        }
+        .syn-attr {
+            color: #9cdcfe;
+        }
+        .syn-punc {
+            color: #d4d4d4;
+        }
+        .syn-op {
+            color: #d4d4d4;
+        }
+        .syn-var {
+            color: #9cdcfe;
+        }
+        .syn-prop {
+            color: #9cdcfe;
+        }
+        .syn-val {
+            color: #ce9178;
+        }
+        .syn-bool {
+            color: #569cd6;
+        }
+
+        /* ============ TERMINAL PANEL ============ */
+        #panel-area {
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            border-top: 2px solid #007acc;
+            transition: height 0.2s ease;
+        }
+        #panel-area.collapsed {
+            height: 0 !important;
+            border-top: none;
+            overflow: hidden;
+        }
+        #panel-tabs {
+            display: flex;
+            align-items: center;
+            height: 32px;
+            background: #252526;
+            padding: 0 8px;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+        .panel-tab {
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #969696;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.1s;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid transparent;
+        }
+        .panel-tab:hover {
+            color: #cccccc;
+        }
+        .panel-tab.active {
+            color: #ffffff;
+            border-bottom-color: #007acc;
+            background: #1e1e1e;
+        }
+        #panel-content {
+            flex: 1;
+            background: var(--bg-terminal);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            padding: 8px 14px;
+            overflow-y: auto;
+            color: #cccccc;
+            line-height: 1.5;
+            min-height: 0;
+        }
+        #panel-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        #panel-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #panel-content::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+        .terminal-line {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .terminal-line.output {
+            color: #cccccc;
+        }
+        .terminal-line.error {
+            color: #f44747;
+        }
+        .terminal-line.success {
+            color: #4ec9b0;
+        }
+        .terminal-prompt {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .terminal-prompt .prompt-sign {
+            color: #4ec9b0;
+            font-weight: bold;
+        }
+        .terminal-prompt .prompt-path {
+            color: #569cd6;
+        }
+        #terminal-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #cccccc;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            outline: none;
+            caret-color: #aeafad;
+            min-width: 50px;
+        }
+
+        /* ============ STATUS BAR ============ */
+        #status-bar {
+            display: flex;
+            align-items: center;
+            height: 24px;
+            background: var(--bg-status);
+            flex-shrink: 0;
+            font-size: 12px;
+            color: #ffffff;
+            padding: 0 10px;
+            justify-content: space-between;
+            z-index: 50;
+        }
+        #status-bar .status-left,
+        #status-bar .status-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        #status-bar .status-item {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 3px;
+            transition: background 0.1s;
+            white-space: nowrap;
+            font-size: 12px;
+            letter-spacing: 0.2px;
+        }
+        #status-bar .status-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .status-icon {
+            font-size: 13px;
+            margin-right: 3px;
+        }
+
+        /* ============ WELCOME SCREEN ============ */
+        #welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            padding: 40px;
+            color: #cccccc;
+        }
+        #welcome-screen.hidden {
+            display: none;
+        }
+                #welcome-screen h1 {
+            font-size: 32px;
+            font-weight: 300;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        #welcome-screen .subtitle {
+            font-size: 16px;
+            color: #888;
+            margin-bottom: 30px;
+        }
+        #welcome-screen .welcome-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        #welcome-screen .welcome-btn {
+            padding: 10px 20px;
+            background: #0e639c;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.15s;
+            letter-spacing: 0.2px;
+        }
+        #welcome-screen .welcome-btn:hover {
+            background: #1177bb;
+        }
+        #welcome-screen .welcome-btn.secondary {
+            background: #3c3c3c;
+        }
+        #welcome-screen .welcome-btn.secondary:hover {
+            background: #505050;
+        }
+
+        /* ============ RESIZE HANDLE ============ */
+        #panel-resize-handle {
+            height: 3px;
+            background: transparent;
+            cursor: ns-resize;
+            flex-shrink: 0;
+            transition: background 0.15s;
+            position: relative;
+            z-index: 60;
+        }
+        #panel-resize-handle:hover {
+            background: #007acc;
+        }
+
+        /* ============ TOAST NOTIFICATION ============ */
+        .toast {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: #323233;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            z-index: 500;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.25s ease;
+            border: 1px solid #555;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ============ MEDIA QUERIES ============ */
+        @media (max-width: 768px) {
+            #sidebar {
+                width: 200px;
+            }
+            #sidebar.collapsed {
+                width: 0;
+            }
+            #activity-bar {
+                width: 40px;
+            }
+            .activity-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 17px;
+            }
+            .activity-icon svg {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- TITLE BAR -->
+        <div id="titlebar">
+            <div class="brand-icon">R</div>
+            <span style="color:#ccc;font-size:13px;margin-right:6px;">Reinblacks supper coding</span>
+            <span style="color:#888;font-size:12px;">— VS Code</span>
+            <span class="window-title" style="margin-left:auto;">Reinblacks supper coding — Visual Studio Code</span>
+        </div>
+
+        <!-- MENU BAR -->
+        <div id="menubar">
+            <div class="menu-item" data-menu="file">File
+                <div class="menu-dropdown">
+                    <div class="menu-dropdown-item" data-action="new-file">📄 New File <span class="shortcut">Ctrl+N</span></div>
+                    <div class="menu-dropdown-item" data-action="open-file">📂 Open File... <span class="shortcut">Ctrl+O</span></div>
+                    <div class="menu-dropdown-item" data-action="save">💾 Save <span class="shortcut">Ctrl+S</span></div>
+                    <div class="menu-dropdown-item" data-action="save-all">📑 Save All <span class="shortcut">Ctrl+K S</span></div>
+                    <div class="menu-dropdown-separator"></div>
+                    <div class="menu-dropdown-item" data-action="close-editor">❌ Close Editor <span class="shortcut">Ctrl+W</span></div>
+                </div>
+            </div>
+            <div class="menu-item" data-menu="edit">Edit
+                <div class="menu-dropdown">
+                    <div class="menu-dropdown-item">↩ Undo <span class="shortcut">Ctrl+Z</span></div>
+                    <div class="menu-dropdown-item">↪ Redo <span class="shortcut">Ctrl+Y</span></div>
+                    <div class="menu-dropdown-separator"></div>
+                    <div class="menu-dropdown-item">📋 Copy <span class="shortcut">Ctrl+C</span></div>
+                    <div class="menu-dropdown-item">📌 Paste <span class="shortcut">Ctrl+V</span></div>
+                    <div class="menu-dropdown-item">✂ Cut <span class="shortcut">Ctrl+X</span></div>
+                </div>
+            </div>
+            <div class="menu-item" data-menu="selection">Selection</div>
+            <div class="menu-item" data-menu="view">View
+                <div class="menu-dropdown">
+                    <div class="menu-dropdown-item" data-action="toggle-sidebar">📁 Toggle Sidebar <span class="shortcut">Ctrl+B</span></div>
+                    <div class="menu-dropdown-item" data-action="toggle-terminal">💻 Toggle Terminal <span class="shortcut">Ctrl+`</span></div>
+                </div>
+            </div>
+            <div class="menu-item" data-menu="go">Go</div>
+            <div class="menu-item" data-menu="run">Run
+                <div class="menu-dropdown">
+                    <div class="menu-dropdown-item" data-action="run-code">▶ Run Code <span class="shortcut">F5</span></div>
+                </div>
+            </div>
+            <div class="menu-item" data-menu="terminal">Terminal
+                <div class="menu-dropdown">
+                    <div class="menu-dropdown-item" data-action="new-terminal">➕ New Terminal</div>
+                    <div class="menu-dropdown-item" data-action="toggle-terminal">🔲 Toggle Panel</div>
+                </div>
+            </div>
+            <div class="menu-item" data-menu="help">Help
+                <div class="menu-dropdown">
+                    <div class="menu-dropdown-item">ℹ About Reinblacks supper coding</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div id="main-content">
+            <!-- ACTIVITY BAR -->
+            <div id="activity-bar">
+                <div class="activity-icon active" data-sidebar="explorer" title="Explorer (Ctrl+Shift+E)">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 8h18" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v18" stroke="currentColor" stroke-width="1.5"/></svg>
+                </div>
+                <div class="activity-icon" data-sidebar="search" title="Search (Ctrl+Shift+F)">
+                    <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="15" y1="15" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div class="activity-icon" data-sidebar="git" title="Source Control (Ctrl+Shift+G)">
+                    <svg viewBox="0 0 24 24"><circle cx="8" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="11" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="8.5" x2="12" y2="9" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="13.5" x2="12" y2="13" stroke="currentColor" stroke-width="1.5"/></svg>
+                </div>
+                <div class="activity-icon" data-sidebar="debug" title="Run and Debug (Ctrl+Shift+D)">
+                    <svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="2" y="2" width="4" height="20" rx="1" fill="currentColor" opacity="0.3"/></svg>
+                </div>
+                <div class="activity-icon" data-sidebar="extensions" title="Extensions (Ctrl+Shift+X)">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                </div>
+                <div class="spacer"></div>
+                <div class="bottom-icons">
+                    <div class="activity-icon small" title="Settings">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIDEBAR -->
+            <div id="sidebar">
+                <div id="sidebar-header">
+                    <span>EXPLORER</span>
+                    <div class="actions">
+                        <button class="action-btn" title="New File" id="btn-new-file">+</button>
+                        <button class="action-btn" title="Collapse All" id="btn-collapse-all">≫</button>
+                    </div>
+                </div>
+                <div id="file-explorer">
+                    <!-- File tree built by JS -->
+                </div>
+            </div>
+
+            <!-- EDITOR AREA -->
+            <div id="editor-area">
+                <div id="tabs-bar"></div>
+                <div id="editor-container">
+                    <div id="welcome-screen">
+                        <h1>Reinblacks supper coding</h1>
+                        <p class="subtitle">A VS Code-inspired coding environment</p>
+                        <div class="welcome-actions">
+                            <button class="welcome-btn" id="btn-open-explorer">📁 Open File Explorer</button>
+                            <button class="welcome-btn secondary" id="btn-new-welcome">📄 New File</button>
+                            <button class="welcome-btn secondary" id="btn-toggle-term">💻 Toggle Terminal</button>
+                        </div>
+                        <p style="margin-top:20px;color:#666;font-size:12px;">Click files in the Explorer to start coding ✨</p>
+                    </div>
+                    <div id="editor-code" style="display:none;">
+                        <div id="line-numbers"></div>
+                        <div id="code-content" contenteditable="false" spellcheck="false"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESIZE HANDLE -->
+        <div id="panel-resize-handle"></div>
+
+        <!-- TERMINAL PANEL -->
+        <div id="panel-area" style="height:200px;">
+            <div id="panel-tabs">
+                <span class="panel-tab active">TERMINAL</span>
+                <span class="panel-tab">Output</span>
+                <span class="panel-tab">Problems</span>
+                <span style="flex:1;"></span>
+                <button class="action-btn" id="btn-close-panel" title="Close Panel" style="color:#ccc;background:none;border:none;cursor:pointer;font-size:16px;padding:2px 8px;">✕</button>
+            </div>
+            <div id="panel-content">
+                <div class="terminal-line" style="color:#6a9955;">Welcome to Reinblacks supper coding terminal! Type 'help' for available commands.</div>
+                <div class="terminal-prompt" style="margin-top:6px;">
+                    <span class="prompt-sign">❯</span>
+                    <span class="prompt-path">~/reinblacks</span>
+                    <span style="color:#ccc;">$</span>
+                    <input type="text" id="terminal-input" placeholder="type command..." autofocus>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATUS BAR -->
+        <div id="status-bar">
+            <div class="status-left">
+                <span class="status-item" title="Git branch"><span class="status-icon">⎇</span> main</span>
+                <span class="status-item" id="status-file-info">No file open</span>
+            </div>
+            <div class="status-right">
+                <span class="status-item" id="status-ln">Ln 1, Col 1</span>
+                <span class="status-item">Spaces: 2</span>
+                <span class="status-item">UTF-8</span>
+                <span class="status-item" id="status-lang">Plain Text</span>
+                <span class="status-item" id="btn-toggle-panel-status" style="cursor:pointer;">⊞ Terminal</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ FILE SYSTEM DATA ============
+            const fileSystem = {
+                'src': {
+                    type: 'folder',
+                    children: {
+                        'index.html': {
+                            type: 'file',
+                            language: 'html',
+                            content: `<!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Reinblacks App</title>
+            <link rel="stylesheet" href="styles.css">
+        </head>
+        <body>
+            <div id="app">
+                <header class="main-header">
+                    <h1>Welcome to Reinblacks supper coding</h1>
+                    <nav>
+                        <a href="#home">Home</a>
+                        <a href="#about">About</a>
+                        <a href="#contact">Contact</a>
+                    </nav>
+                </header>
+                <main>
+                    <section id="hero">
+                        <h2>Build Amazing Things</h2>
+                        <p>Start coding your next big idea right here.</p>
+                        <button class="cta-btn">Get Started</button>
+                    </section>
+                </main>
+                <footer>
+                    <p>&copy; 2026 Reinblacks. All rights reserved.</p>
+                </footer>
+            </div>
+            <script src="app.js"></script>
+        </body>
+        </html>`
+                        },
+                        'app.js': {
+                            type: 'file',
+                            language: 'javascript',
+                            content: `// Reinblacks supper coding - Main Application
+        import { initApp, setupRouter } from './modules/core.js';
+
+        const CONFIG = {
+            appName: 'Reinblacks supper coding',
+            version: '1.0.0',
+            debug: true,
+            port: 3000
+        };
+
+        /**
+         * Initialize the main application
+         * @returns {Promise<void>}
+         */
+        async function main() {
+            console.log(\`Starting \${CONFIG.appName} v\${CONFIG.version}\`);
+
+            try {
+                await initApp(CONFIG);
+                setupRouter();
+
+                const server = await startServer(CONFIG.port);
+                console.log(\`Server running on port \${CONFIG.port}\`);
+            } catch (error) {
+                console.error('Failed to initialize:', error.message);
+                process.exit(1);
+            }
+        }
+
+        async function startServer(port) {
+            return new Promise((resolve) => {
+                setTimeout(() => resolve({ port, status: 'running' }), 500);
+            });
+        }
+
+        // Run the app
+        main().then(() => {
+            if (CONFIG.debug) {
+                console.log('App started in debug mode');
+            }
+        });`
+                        },
+                        'styles.css': {
+                            type: 'file',
+                            language: 'css',
+                            content: `/* Reinblacks supper coding - Styles */
+        :root {
+            --primary: #007acc;
+            --secondary: #28a0ff;
+            --bg-dark: #1e1e1e;
+            --text-light: #cccccc;
+            --border-radius: 8px;
+            --transition-speed: 0.25s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px;
+            background: #252526;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .main-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .cta-btn {
+            padding: 12px 28px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all var(--transition-speed);
+        }
+
+        .cta-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 122, 204, 0.4);
+        }`
+                        }
+                    }
+                },
+                'package.json': {
+                    type: 'file',
+                    language: 'json',
+                    content: `{
+            "name": "reinblacks-supper-coding",
+            "version": "1.0.0",
+            "description": "A VS Code-inspired coding environment",
+            "main": "src/app.js",
+            "scripts": {
+                "start": "node src/app.js",
+                "dev": "nodemon src/app.js",
+                "build": "webpack --mode production",
+                "test": "jest --coverage"
+            },
+            "dependencies": {
+                "express": "^4.18.2",
+                "cors": "^2.8.5",
+                "dotenv": "^16.3.1"
+            },
+            "devDependencies": {
+                "nodemon": "^3.0.1",
+                "jest": "^29.7.0",
+                "webpack": "^5.89.0"
+            },
+            "author": "Reinblacks",
+            "license": "MIT"
+        }`
+                },
+                'README.md': {
+                    type: 'file',
+                    language: 'markdown',
+                    content: `# Reinblacks supper coding 🚀
+
+        A fully-featured **VS Code-inspired** coding environment built with HTML, CSS, and JavaScript.
+
+        ## Features
+
+                          - 📁 **File Explorer** with collapsible folders
+        - 📝 **Multi-tab Editor** with syntax highlighting
+        - 💻 **Integrated Terminal** with command support
+        - 🎨 **Dark Theme** matching VS Code's aesthetic
+        - 🔍 **Activity Bar** with icon navigation
+        - 📊 **Status Bar** with file info
+
+        ## Getting Started
+
+        \`\`\`bash
+        npm install
+        npm run dev
+        \`\`\`
+
+        ## Project Structure
+
+        - \`src/index.html\` - Main HTML file
+        - \`src/app.js\` - Application logic
+        - \`src/styles.css\` - Stylesheet
+        - \`package.json\` - Dependencies
+
+        ## License
+
+        MIT © Reinblacks 2026
+        `
+                }
+            };
+
+            // ============ APP STATE ============
+            const state = {
+                openTabs: [], // [{path: 'src/app.js', name: 'app.js', language: 'javascript', dirty: false}]
+                activeTabPath: null,
+                sidebarVisible: true,
+                panelVisible: true,
+                panelHeight: 200,
+                activeSidebar: 'explorer',
+                isDraggingPanel: false,
+                expandedFolders: new Set(['src']),
+                selectedTreeItem: null,
+            };
+
+            // ============ DOM REFERENCES ============
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            const dom = {
+                sidebar: $('#sidebar'),
+                fileExplorer: $('#file-explorer'),
+                tabsBar: $('#tabs-bar'),
+                editorCode: $('#editor-code'),
+                lineNumbers: $('#line-numbers'),
+                codeContent: $('#code-content'),
+                welcomeScreen: $('#welcome-screen'),
+                panelArea: $('#panel-area'),
+                panelContent: $('#panel-content'),
+                terminalInput: $('#terminal-input'),
+                statusFileInfo: $('#status-file-info'),
+                statusLn: $('#status-ln'),
+                statusLang: $('#status-lang'),
+                panelResizeHandle: $('#panel-resize-handle'),
+                activityIcons: $$('.activity-icon[data-sidebar]'),
+            };
+
+            // ============ SYNTAX HIGHLIGHTING ENGINE ============
+            function highlightCode(code, language) {
+                let html = '';
+                const lines = code.split('\n');
+
+                lines.forEach((line, i) => {
+                    let highlighted = escapeHTML(line);
+
+                    switch (language) {
+                        case 'javascript':
+                            // Comments
+                            highlighted = highlighted.replace(
+                                /(\/\/.*$|\/\*[\s\S]*?\*\/)/gm,
+                                '<span class="syn-cm">$1</span>');
+                            // Strings
+                            highlighted = highlighted.replace(
+                                /('.*?'|".*?"|`.*?`)/g,
+                                '<span class="syn-str">$1</span>');
+                            // Keywords
+                            highlighted = highlighted.replace(
+                                /\b(const|let|var|function|async|await|return|if|else|for|while|try|catch|throw|new|class|import|export|from|default|switch|case|break|continue|typeof|instanceof|this|super|extends|static|get|set|yield|do|in|of)\b/g,
+                                '<span class="syn-kw">$1</span>');
+                            // Booleans & null
+                            highlighted = highlighted.replace(
+                                /\b(true|false|null|undefined|NaN)\b/g,
+                                '<span class="syn-bool">$1</span>');
+                            // Numbers
+                            highlighted = highlighted.replace(
+                                /\b(\d+\.?\d*)\b/g,
+                                '<span class="syn-num">$1</span>');
+                            // Function calls
+                            highlighted = highlighted.replace(
+                                /\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g,
+                                '<span class="syn-fn">$1</span>(');
+                            break;
+
+                        case 'html':
+                            // Comments
+                            highlighted = highlighted.replace(
+                                /(&lt;!--[\s\S]*?--&gt;)/g,
+                                '<span class="syn-cm">$1</span>');
+                            // Tags
+                            highlighted = highlighted.replace(
+                                /(&lt;\/?\s*[\w-]+)/g,
+                                '<span class="syn-tag">$1</span>');
+                            highlighted = highlighted.replace(
+                                /(\/?)&gt;/g,
+                                '<span class="syn-tag">$1&gt;</span>');
+                            // Attributes
+                            highlighted = highlighted.replace(
+                                /\b([\w-]+)=(".*?")/g,
+                                '<span class="syn-attr">$1</span>=<span class="syn-str">$2</span>');
+                            break;
+
+                        case 'css':
+                            // Comments
+                            highlighted = highlighted.replace(
+                                /(\/\*[\s\S]*?\*\/)/g,
+                                '<span class="syn-cm">$1</span>');
+                            // Properties
+                            highlighted = highlighted.replace(
+                                /^(\s*)([\w-]+)(\s*:)/gm,
+                                '$1<span class="syn-prop">$2</span>$3');
+                            // Values
+                            highlighted = highlighted.replace(
+                                /:\s*([^;{]+)/g,
+                                ': <span class="syn-val">$1</span>');
+                            // Selectors
+                            highlighted = highlighted.replace(
+                                /(^[^{]+)(\{)/gm,
+                                '<span class="syn-fn">$1</span>$2');
+                            break;
+
+                        case 'json':
+                            // Keys
+                            highlighted = highlighted.replace(
+                                /("[\w-]+")(\s*:)/g,
+                                '<span class="syn-prop">$1</span>$2');
+                            // Strings (values)
+                            highlighted = highlighted.replace(
+                                /:\s*("[^"]*")/g,
+                                ': <span class="syn-str">$1</span>');
+                            // Numbers
+                            highlighted = highlighted.replace(
+                                /:\s*(\d+\.?\d*)/g,
+                                ': <span class="syn-num">$1</span>');
+                            // Booleans
+                            highlighted = highlighted.replace(
+                                /:\s*(true|false|null)/g,
+                                ': <span class="syn-bool">$1</span>');
+                            break;
+
+                        case 'markdown':
+                            // Headers
+                            highlighted = highlighted.replace(
+                                /^(#{1,6}\s.*)$/gm,
+                                '<span class="syn-kw">$1</span>');
+                            // Bold
+                            highlighted = highlighted.replace(
+                                /(\*\*.*?\*\*)/g,
+                                '<span class="syn-fn">$1</span>');
+                            // Code blocks
+                            highlighted = highlighted.replace(
+                                /(`.*?`)/g,
+                                '<span class="syn-str">$1</span>');
+                            // Links
+                            highlighted = highlighted.replace(
+                                /\[(.*?)\]\((.*?)\)/g,
+                                '<span class="syn-tag">[$1]</span>(<span class="syn-attr">$2</span>)');
+                            break;
+                    }
+
+                    html += highlighted;
+                    if (i < lines.length - 1) html += '\n';
+                });
+
+                return html;
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // ============ FILE SYSTEM HELPERS ============
+            function getFileByPath(path) {
+                const parts = path.split('/');
+                let current = fileSystem;
+                for (const part of parts) {
+                    if (!current || !current.children || !current.children[part]) return null;
+                    current = current.children[part];
+                }
+                return current && current.type === 'file' ? current : null;
+            }
+
+            function getAllFiles(obj, prefix = '') {
+                let files = [];
+                for (const [name, item] of Object.entries(obj)) {
+                    const path = prefix ? `${prefix}/${name}` : name;
+                    if (item.type === 'file') {
+                        files.push({ path, name, language: item.language, ...item });
+                    } else if (item.type === 'folder' && item.children) {
+                        files = files.concat(getAllFiles(item.children, path));
+                    }
+                }
+                return files;
+            }
+
+            // ============ FILE EXPLORER RENDERING ============
+            function renderFileExplorer() {
+                dom.fileExplorer.innerHTML = '';
+                renderTreeItems(fileSystem, '', 0);
+            }
+
+            function renderTreeItems(items, parentPath, depth) {
+                // Sort: folders first, then files, alphabetically
+                const entries = Object.entries(items).sort((a, b) => {
+                    if (a[1].type !== b[1].type) return a[1].type === 'folder' ? -1 : 1;
+                    return a[0].localeCompare(b[0]);
+                });
+
+                for (const [name, item] of entries) {
+                    const path = parentPath ? `${parentPath}/${name}` : name;
+                    const isFolder = item.type === 'folder';
+                    const isExpanded = state.expandedFolders.has(path);
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'tree-item';
+                    if (isFolder) itemDiv.classList.add('folder');
+                    if (state.selectedTreeItem === path) itemDiv.classList.add('selected');
+                    itemDiv.style.paddingLeft = `${8 + depth * 16}px`;
+                    itemDiv.dataset.path = path;
+                    itemDiv.dataset.type = item.type;
+
+                    // Arrow for folders
+                    const arrow = document.createElement('span');
+                    arrow.className = 'arrow';
+                    if (isFolder) {
+                        arrow.textContent = '▶';
+                        if (isExpanded) arrow.classList.add('expanded');
+                    }
+                    arrow.style.width = '16px';
+                    arrow.style.display = 'inline-block';
+                    arrow.style.textAlign = 'center';
+                    arrow.style.flexShrink = '0';
+
+                    // Icon
+                    const icon = document.createElement('span');
+                    icon.className = 'icon';
+                    if (isFolder) {
+                        icon.textContent = isExpanded ? '📂' : '📁';
+                        icon.classList.add('file-icon-folder');
+                    } else {
+                        const ext = name.split('.').pop();
+                        const iconMap = {
+                            html: '🌐',
+                            js: '📜',
+                            css: '🎨',
+                            json: '📋',
+                            md: '📝',
+                        };
+                        icon.textContent = iconMap[ext] || '📄';
+                        icon.classList.add('file-icon-' + (ext || 'default'));
+                    }
+
+                    const label = document.createElement('span');
+                    label.textContent = name;
+                    label.style.overflow = 'hidden';
+                    label.style.textOverflow = 'ellipsis';
+
+                    itemDiv.appendChild(arrow);
+                    itemDiv.appendChild(icon);
+                    itemDiv.appendChild(label);
+
+                    // Click handler
+                    itemDiv.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (isFolder) {
+                            toggleFolder(path, itemDiv);
+                        } else {
+                            openFile(path);
+                            state.selectedTreeItem = path;
+                            renderFileExplorer();
+                        }
+                    });
+
+                    dom.fileExplorer.appendChild(itemDiv);
+
+                    // Render children for folders
+                    if (isFolder && item.children) {
+                        const childrenContainer = document.createElement('div');
+                        childrenContainer.className = 'tree-children';
+                        if (!isExpanded) childrenContainer.classList.add('collapsed');
+                        childrenContainer.dataset.path = path;
+                        dom.fileExplorer.appendChild(childrenContainer);
+
+                        // We'll render children into this container
+                        renderTreeItemsIntoContainer(item.children, path, depth + 1, childrenContainer);
+                    }
+                }
+            }
+
+
+            function renderTreeItemsIntoContainer(items, parentPath, depth, container) {
+                const entries = Object.entries(items).sort((a, b) => {
+                    if (a[1].type !== b[1].type) return a[1].type === 'folder' ? -1 : 1;
+                    return a[0].localeCompare(b[0]);
+                });
+
+                for (const [name, item] of entries) {
+                    const path = `${parentPath}/${name}`;
+                    const isFolder = item.type === 'folder';
+                    const isExpanded = state.expandedFolders.has(path);
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'tree-item';
+                    if (isFolder) itemDiv.classList.add('folder');
+                    if (state.selectedTreeItem === path) itemDiv.classList.add('selected');
+                    itemDiv.style.paddingLeft = `${8 + depth * 16}px`;
+                    itemDiv.dataset.path = path;
+                    itemDiv.dataset.type = item.type;
+
+                    const arrow = document.createElement('span');
+                    arrow.className = 'arrow';
+                    if (isFolder) {
+                        arrow.textContent = '▶';
+                        if (isExpanded) arrow.classList.add('expanded');
+                    }
+                    arrow.style.width = '16px';
+                    arrow.style.display = 'inline-block';
+                    arrow.style.textAlign = 'center';
+                    arrow.style.flexShrink = '0';
+
+                    const icon = document.createElement('span');
+                    icon.className = 'icon';
+                    if (isFolder) {
+                        icon.textContent = isExpanded ? '📂' : '📁';
+                        icon.classList.add('file-icon-folder');
+                    } else {
+                        const ext = name.split('.').pop();
+                        const iconMap = { html: '🌐', js: '📜', css: '🎨', json: '📋', md: '📝' };
+                        icon.textContent = iconMap[ext] || '📄';
+                        icon.classList.add('file-icon-' + (ext || 'default'));
+                    }
+
+                    const label = document.createElement('span');
+                    label.textContent = name;
+                    label.style.overflow = 'hidden';
+                    label.style.textOverflow = 'ellipsis';
+
+                    itemDiv.appendChild(arrow);
+                    itemDiv.appendChild(icon);
+                    itemDiv.appendChild(label);
+
+                    itemDiv.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (isFolder) {
+                            toggleFolder(path, itemDiv);
+                        } else {
+                            openFile(path);
+                            state.selectedTreeItem = path;
+                            renderFileExplorer();
+                        }
+                    });
+
+                    container.appendChild(itemDiv);
+
+                    if (isFolder && item.children) {
+                        const childrenContainer = document.createElement('div');
+                        childrenContainer.className = 'tree-children';
+                        if (!isExpanded) childrenContainer.classList.add('collapsed');
+                        childrenContainer.dataset.path = path;
+                        container.appendChild(childrenContainer);
+                        renderTreeItemsIntoContainer(item.children, path, depth + 1, childrenContainer);
+                    }
+                }
+            }
+
+            function toggleFolder(path, itemDiv) {
+                if (state.expandedFolders.has(path)) {
+                    state.expandedFolders.delete(path);
+                } else {
+                    state.expandedFolders.add(path);
+                }
+                renderFileExplorer();
+                // Re-select if needed
+                if (state.selectedTreeItem) {
+                    const sel = document.querySelector(`.tree-item[data-path="${state.selectedTreeItem}"]`);
+                    if (sel) sel.classList.add('selected');
+                }
+            }
+
+            // ============ TAB MANAGEMENT ============
+            function openFile(path) {
+                const file = getFileByPath(path);
+                if (!file) return;
+
+                // Check if already open
+                const existingTab = state.openTabs.find(t => t.path === path);
+                if (existingTab) {
+                    state.activeTabPath = path;
+                } else {
+                    state.openTabs.push({
+                        path,
+                        name: path.split('/').pop(),
+                        language: file.language,
+                        dirty: false,
+                    });
+                    state.activeTabPath = path;
+                }
+
+                state.selectedTreeItem = path;
+                renderTabs();
+                renderEditor();
+                updateStatusBar();
+                dom.welcomeScreen.classList.add('hidden');
+                dom.editorCode.style.display = 'flex';
+            }
+
+            function closeTab(path) {
+                const idx = state.openTabs.findIndex(t => t.path === path);
+                if (idx === -1) return;
+
+                state.openTabs.splice(idx, 1);
+
+                if (state.openTabs.length === 0) {
+                    state.activeTabPath = null;
+                    dom.welcomeScreen.classList.remove('hidden');
+                    dom.editorCode.style.display = 'none';
+                    state.selectedTreeItem = null;
+                    renderFileExplorer();
+                } else if (state.activeTabPath === path) {
+                    state.activeTabPath = state.openTabs[Math.min(idx, state.openTabs.length - 1)].path;
+                }
+
+                renderTabs();
+                if (state.activeTabPath) {
+                    renderEditor();
+                    state.selectedTreeItem = state.activeTabPath;
+                    renderFileExplorer();
+                }
+                updateStatusBar();
+            }
+
+            function renderTabs() {
+                dom.tabsBar.innerHTML = '';
+                state.openTabs.forEach(tab => {
+                    const tabDiv = document.createElement('div');
+                    tabDiv.className = 'editor-tab';
+                    if (tab.path === state.activeTabPath) tabDiv.classList.add('active');
+                    if (tab.dirty) tabDiv.classList.add('dirty');
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'tab-name';
+                    nameSpan.textContent = tab.name;
+                    nameSpan.title = tab.path;
+
+                    const closeBtn = document.createElement('span');
+                    closeBtn.className = 'tab-close';
+                    closeBtn.textContent = '×';
+                    closeBtn.title = 'Close';
+                    closeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        closeTab(tab.path);
+                    });
+
+                    tabDiv.appendChild(nameSpan);
+                    tabDiv.appendChild(closeBtn);
+
+                    tabDiv.addEventListener('click', () => {
+                        state.activeTabPath = tab.path;
+                        state.selectedTreeItem = tab.path;
+                        renderTabs();
+                        renderEditor();
+                        updateStatusBar();
+                        renderFileExplorer();
+                        dom.welcomeScreen.classList.add('hidden');
+                        dom.editorCode.style.display = 'flex';
+                    });
+
+                    // Middle-click to close
+                    tabDiv.addEventListener('mousedown', (e) => {
+                        if (e.button === 1) {
+                            e.preventDefault();
+                            closeTab(tab.path);
+                        }
+                    });
+
+                    dom.tabsBar.appendChild(tabDiv);
+                });
+            }
+
+            function renderEditor() {
+                if (!state.activeTabPath) return;
+
+                const file = getFileByPath(state.activeTabPath);
+                if (!file) return;
+
+                const highlighted = highlightCode(file.content, file.language);
+                dom.codeContent.innerHTML = highlighted + '<span class="blinking-cursor"></span>';
+
+                // Line numbers
+                const lineCount = file.content.split('\n').length;
+                let lnHTML = '';
+                for (let i = 1; i <= lineCount; i++) {
+                    lnHTML += `<span>${i}</span>`;
+                }
+                dom.lineNumbers.innerHTML = lnHTML;
+
+                // Sync scroll
+                dom.codeContent.scrollTop = 0;
+                dom.lineNumbers.scrollTop = 0;
+
+                dom.statusLang.textContent = getLanguageLabel(file.language);
+            }
+
+            function getLanguageLabel(lang) {
+                const map = {
+                    html: 'HTML',
+                    javascript: 'JavaScript',
+                    css: 'CSS',
+                    json: 'JSON',
+                    markdown: 'Markdown',
+                };
+                return map[lang] || 'Plain Text';
+            }
+
+            function updateStatusBar() {
+                if (state.activeTabPath) {
+                    dom.statusFileInfo.textContent = state.activeTabPath;
+                    const file = getFileByPath(state.activeTabPath);
+                    if (file) {
+                        dom.statusLang.textContent = getLanguageLabel(file.language);
+                    }
+                } else {
+                    dom.statusFileInfo.textContent = 'No file open';
+                    dom.statusLang.textContent = 'Plain Text';
+                }
+                dom.statusLn.textContent = 'Ln 1, Col 1';
+            }
+
+            // ============ TERMINAL ============
+            function setupTerminal() {
+                const input = dom.terminalInput;
+                const content = dom.panelContent;
+
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        const cmd = input.value.trim();
+                        if (cmd) {
+                            executeCommand(cmd);
+                        }
+                        input.value = '';
+                        e.preventDefault();
+                    }
+                });
+
+                // Click on panel content focuses input
+                content.addEventListener('click', () => {
+                    input.focus();
+                });
+            }
+
+            function executeCommand(cmd) {
+                const content = dom.panelContent;
+                const input = dom.terminalInput;
+
+                // Add the command line to output
+                const cmdLine = document.createElement('div');
+                cmdLine.className = 'terminal-line';
+                cmdLine.innerHTML =
+                    `<span style="color:#4ec9b0;">❯</span> <span style="color:#569cd6;">~/reinblacks</span> <span style="color:#ccc;">$</span> ${escapeHTML(cmd)}`;
+                content.insertBefore(cmdLine, input.parentElement);
+
+                let output = '';
+                let outputClass = 'output';
+
+                switch (cmd.toLowerCase().split(' ')[0]) {
+                    case 'help':
+                        output = `Available commands:
+        ─────────────────────────
+        help          Show this help
+        ls            List files
+        pwd           Print working directory
+        echo [text]   Print text
+        date          Show current date/time
+        clear         Clear terminal
+        node --version  Show Node.js version
+        npm --version   Show npm version
+        whoami        Show current user
+        cat [file]    Display file contents
+        welcome       Show welcome message`;
+                        break;
+                    case 'ls':
+                        output = listFiles(fileSystem, '');
+                        break;
+                    case 'pwd':
+                        output = '/home/user/reinblacks';
+                        break;
+                    case 'echo':
+                        output = cmd.slice(5) || '';
+                        break;
+                    case 'date':
+                        output = new Date().toString();
+                        break;
+                    case 'clear':
+                        // Remove all terminal lines except the prompt
+                        const lines = content.querySelectorAll('.terminal-line');
+                        lines.forEach(l => l.remove());
+                        return;
+                    case 'node':
+                        if (cmd.includes('--version')) output = 'v20.10.0';
+                        else output = 'Usage: node [options] [script]';
+                        break;
+                    case 'npm':
+                        if (cmd.includes('--version')) output = '10.2.3';
+                        else output = 'Usage: npm <command>';
+                        break;
+                    case 'whoami':
+                        output = 'reinblacks';
+                        break;
+                    case 'cat':
+                        const filePath = cmd.slice(4).trim();
+                        if (filePath) {
+                            const file = getFileByPath(filePath);
+                            if (file) {
+                                output = file.content;
+                            } else {
+                                output = `cat: ${filePath}: No such file or directory`;
+                                outputClass = 'error';
+                            }
+                        } else {
+                            output = 'Usage: cat <filename>';
+                            outputClass = 'error';
+                        }
+                        break;
+                    case 'welcome':
+                        output = '🌟 Welcome to Reinblacks supper coding! 🌟\nBuilt with love for coders everywhere.';
+                        outputClass = 'success';
+                        break;
+                    default:
+                        output = `bash: ${cmd.split(' ')[0]}: command not found. Type 'help' for available commands.`;
+                        outputClass = 'error';
+                }
+
+                if (output) {
+                    const outDiv = document.createElement('div');
+                    outDiv.className = `terminal-line ${outputClass}`;
+                    outDiv.textContent = output;
+                    content.insertBefore(outDiv, input.parentElement);
+                }
+
+                // Scroll to bottom
+                content.scrollTop = content.scrollHeight;
+                input.focus();
+            }
+
+            function listFiles(obj, prefix) {
+                let result = '';
+                const entries = Object.entries(obj);
+                for (const [name, item] of entries) {
+                    if (item.type === 'folder') {
+                        result += `${name}/\n`;
+                    } else {
+                        result += `${name}\n`;
+                    }
+                }
+                return result.trim();
+            }
+
+            // ============ PANEL RESIZE ============
+            function setupPanelResize() {
+                const handle = dom.panelResizeHandle;
+                const panel = dom.panelArea;
+                let startY, startHeight;
+
+                handle.addEventListener('mousedown', (e) => {
+                    state.isDraggingPanel = true;
+                    startY = e.clientY;
+                    startHeight = panel.offsetHeight;
+                    document.body.style.cursor = 'ns-resize';
+                    document.body.style.userSelect = 'none';
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!state.isDraggingPanel) return;
+                    const delta = startY - e.clientY;
+                    const newHeight = Math.max(60, Math.min(500, startHeight + delta));
+                    panel.style.height = newHeight + 'px';
+                    state.panelHeight = newHeight;
+                });
+
+                document.addEventListener('mouseup', () => {
+                    if (state.isDraggingPanel) {
+                        state.isDraggingPanel = false;
+                        document.body.style.cursor = '';
+                        document.body.style.userSelect = '';
+                    }
+                });
+            }
+
+            function togglePanel() {
+                if (state.panelVisible) {
+                    dom.panelArea.classList.add('collapsed');
+                    state.panelVisible = false;
+                } else {
+                    dom.panelArea.classList.remove('collapsed');
+                    dom.panelArea.style.height = state.panelHeight + 'px';
+                    state.panelVisible = true;
+                    setTimeout(() => dom.terminalInput.focus(), 100);
+                }
+            }
+
+            // ============ SIDEBAR TOGGLE ============
+            function toggleSidebar() {
+                if (state.sidebarVisible) {
+                    dom.sidebar.classList.add('collapsed');
+                    state.sidebarVisible = false;
+                } else {
+                    dom.sidebar.classList.remove('collapsed');
+                    state.sidebarVisible = true;
+                }
+            }
+
+            // ============ MENU SYSTEM ============
+            function setupMenus() {
+                const menuItems = $$('#menubar .menu-item');
+
+                menuItems.forEach(item => {
+                    item.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        // Close all other menus
+                        menuItems.forEach(mi => {
+                            if (mi !== item) mi.classList.remove('active');
+                        });
+                        item.classList.toggle('active');
+                    });
+                });
+
+                // Close menus when clicking elsewhere
+                document.addEventListener('click', () => {
+                    menuItems.forEach(mi => mi.classList.remove('active'));
+                });
+
+                           // Menu action handlers
+                document.addEventListener('click', function(e) {
+                    const actionItem = e.target.closest('.menu-dropdown-item[data-action]');
+                    if (!actionItem) return;
+
+                    const action = actionItem.dataset.action;
+                    switch (action) {
+                        case 'new-file':
+                            showToast('📄 New file created: untitled.txt');
+                            break;
+                        case 'save':
+                            showToast('💾 File saved successfully!');
+                            break;
+                        case 'save-all':
+                            showToast('📑 All files saved!');
+                            break;
+                        case 'close-editor':
+                            if (state.activeTabPath) closeTab(state.activeTabPath);
+                            break;
+                        case 'toggle-sidebar':
+                            toggleSidebar();
+                            break;
+                        case 'toggle-terminal':
+                            togglePanel();
+                            break;
+                        case 'run-code':
+                            showToast('▶ Running code... Check terminal for output');
+                            if (!state.panelVisible) togglePanel();
+                            executeCommand('echo "Code execution simulated!"');
+                            break;
+                        case 'new-terminal':
+                            if (!state.panelVisible) togglePanel();
+                            dom.terminalInput.focus();
+                            break;
+                        case 'open-file':
+                            showToast('📂 Open File dialog (simulated)');
+                            break;
+                    }
+                    // Close menus
+                    $$('#menubar .menu-item').forEach(mi => mi.classList.remove('active'));
+                });
+            }
+
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2000);
+            }
+
+            // ============ ACTIVITY BAR ============
+            function setupActivityBar() {
+                dom.activityIcons.forEach(icon => {
+                    icon.addEventListener('click', function() {
+                        const sidebar = this.dataset.sidebar;
+                        state.activeSidebar = sidebar;
+
+                        // Update active state
+                        dom.activityIcons.forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+
+                        // Show sidebar if hidden
+                        if (!state.sidebarVisible) toggleSidebar();
+
+                        // Update sidebar header
+                        const headerMap = {
+                            explorer: 'EXPLORER',
+                            search: 'SEARCH',
+                            git: 'SOURCE CONTROL',
+                            debug: 'RUN AND DEBUG',
+                            extensions: 'EXTENSIONS',
+                        };
+                        $('#sidebar-header span').textContent = headerMap[sidebar] || sidebar.toUpperCase();
+
+                        if (sidebar === 'explorer') {
+                            renderFileExplorer();
+                        } else {
+                            dom.fileExplorer.innerHTML =
+                                `<div style="padding:20px;color:#888;text-align:center;font-size:13px;">
+                            <p style="font-size:40px;margin-bottom:12px;">🔍</p>
+                            <p>${headerMap[sidebar]} panel</p>
+                            <p style="font-size:11px;margin-top:6px;">(simulated)</p>
+                        </div>`;
+                        }
+                    });
+                });
+            }
+
+            // ============ KEYBOARD SHORTCUTS ============
+            function setupKeyboardShortcuts() {
+                document.addEventListener('keydown', function(e) {
+                    // Ctrl+B - Toggle sidebar
+                    if (e.ctrlKey && e.key === 'b') {
+                        e.preventDefault();
+                        toggleSidebar();
+                    }
+                    // Ctrl+` - Toggle terminal
+                    if (e.ctrlKey && e.key === '`') {
+                        e.preventDefault();
+                        togglePanel();
+                    }
+                    // Ctrl+W - Close active tab
+                    if (e.ctrlKey && e.key === 'w' && state.activeTabPath) {
+                        e.preventDefault();
+                        closeTab(state.activeTabPath);
+                    }
+                    // Escape - close menus
+                    if (e.key === 'Escape') {
+                        $$('#menubar .menu-item').forEach(mi => mi.classList.remove('active'));
+                    }
+                });
+            }
+
+            // ============ INITIALIZATION ============
+            function init() {
+                renderFileExplorer();
+                setupTerminal();
+                setupPanelResize();
+                setupMenus();
+                setupActivityBar();
+                setupKeyboardShortcuts();
+
+                // Welcome screen buttons
+                $('#btn-open-explorer').addEventListener('click', () => {
+                    if (!state.sidebarVisible) toggleSidebar();
+                    state.activeSidebar = 'explorer';
+                    dom.activityIcons.forEach(i => i.classList.remove('active'));
+                    const explorerIcon = document.querySelector('.activity-icon[data-sidebar="explorer"]');
+                    if (explorerIcon) explorerIcon.classList.add('active');
+                    $('#sidebar-header span').textContent = 'EXPLORER';
+                    renderFileExplorer();
+                });
+
+                $('#btn-new-welcome').addEventListener('click', () => {
+                    showToast('📄 New file created! Open a file from the Explorer.');
+                });
+
+                $('#btn-toggle-term').addEventListener('click', togglePanel);
+
+                // Sidebar buttons
+                $('#btn-new-file').addEventListener('click', () => {
+                    showToast('📄 New file created: untitled.txt');
+                });
+
+                $('#btn-collapse-all').addEventListener('click', () => {
+                    state.expandedFolders.clear();
+                    renderFileExplorer();
+                });
+
+                // Close panel button
+                $('#btn-close-panel').addEventListener('click', togglePanel);
+
+                // Toggle panel from status bar
+                $('#btn-toggle-panel-status').addEventListener('click', togglePanel);
+
+                // Panel tab switching
+                $$('#panel-tabs .panel-tab').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        $$('#panel-tabs .panel-tab').forEach(t => t.classList.remove(
+                            'active'));
+                        this.classList.add('active');
+                        if (this.textContent.trim() === 'TERMINAL') {
+                            dom.terminalInput.style.display = '';
+                            dom.terminalInput.focus();
+                        }
+                    });
+                });
+
+                // Sync scroll between line numbers and code
+                dom.codeContent.addEventListener('scroll', () => {
+                    dom.lineNumbers.scrollTop = dom.codeContent.scrollTop;
+                });
+
+                // Focus terminal input on panel click
+                dom.panelContent.addEventListener('click', (e) => {
+                    if (e.target === dom.panelContent || e.target.closest('.terminal-line')) {
+                        dom.terminalInput.focus();
+                    }
+                });
+
+                // Initial terminal focus
+                setTimeout(() => dom.terminalInput.focus(), 300);
+
+                console.log('🚀 Reinblacks supper coding - VS Code clone initialized!');
+                console.log('💡 Try clicking files in the Explorer, or type commands in the terminal!');
+            }
+
+            // Start the app
+            init();
+        })();
+    </script>
+</body>
+</html>
+       
